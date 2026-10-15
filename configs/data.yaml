@@ -4,3 +4,10 @@ asvspoof2019_la:
 
 output:
   dataset_analysis: figures/dataset
+  metadata: data/processed/metadata_la2019.csv
+
+# Parametry pomiaru ciszy
+silence:
+  threshold_db: 40
+  frame_ms: 25
+  hop_ms: 10

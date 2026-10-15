@@ -35,7 +35,9 @@ na których projekt był uruchamiany.
 Zbiór ASVspoof 2019 LA należy rozpakować do `data/raw/LA` (ścieżkę można zmienić w `configs/data.yaml`).
 
 ```bash
-python -m scripts.analyze_dataset
+python -m scripts.analyze_dataset        # liczebność podzbiorów, ataki, mówcy
+python -m scripts.build_metadata         # właściwości nagrań i długość ciszy -> data/processed/
+python -m scripts.plot_silence_examples  # przykładowe nagrania z zaznaczoną ciszą
 ```
 
 ## Testy
