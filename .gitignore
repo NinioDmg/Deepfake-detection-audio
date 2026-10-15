@@ -1,0 +1,36 @@
+# Środowisko Pythona
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Dane (kilka GB, nie trafiają do repozytorium)
+data/
+
+# Wyniki eksperymentów i wagi modeli
+experiments/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Archiwa i pliki audio poza data/
+*.zip
+*.tar.gz
+*.wav
+*.flac
+
+# Frontend
+node_modules/
+dist/
+
+# Pliki systemowe i lokalne ustawienia
+.DS_Store
+.env
+.vscode/
+.idea/
+
+#notatki robocze
+DZIENNIK.md
