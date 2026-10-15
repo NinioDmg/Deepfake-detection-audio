@@ -1,0 +1,4 @@
+wariant,EER_train_%,EER_dev_%,EER_eval_%
+cisza na początku,34.21,32.5,15.78
+cisza na końcu,55.37,48.86,38.5
+cisza na początku i na końcu,33.29,31.55,18.12

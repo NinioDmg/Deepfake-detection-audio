@@ -1,0 +1,9 @@
+,,duration_s,duration_s,leading_silence_s,leading_silence_s,trailing_silence_s,trailing_silence_s
+,,mean,median,mean,median,mean,median
+split,label,,,,,,
+train,bonafide,3.389,3.24,0.741,0.72,0.328,0.236
+train,spoof,3.43,3.197,0.516,0.35,0.324,0.274
+dev,bonafide,3.508,3.387,0.917,0.895,0.405,0.285
+dev,spoof,3.475,3.266,0.512,0.35,0.331,0.277
+eval,bonafide,3.395,3.196,0.827,0.77,0.435,0.319
+eval,spoof,3.075,2.753,0.196,0.05,0.218,0.164

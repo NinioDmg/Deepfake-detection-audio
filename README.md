@@ -38,6 +38,8 @@ Zbiór ASVspoof 2019 LA należy rozpakować do `data/raw/LA` (ścieżkę można 
 python -m scripts.analyze_dataset        # liczebność podzbiorów, ataki, mówcy
 python -m scripts.build_metadata         # właściwości nagrań i długość ciszy -> data/processed/
 python -m scripts.plot_silence_examples  # przykładowe nagrania z zaznaczoną ciszą
+python -m scripts.plot_distributions     # rozkłady długości nagrań i ciszy, cisza według ataku
+python -m scripts.silence_baseline       # EER klasyfikatora opartego wyłącznie na ciszy
 ```
 
 ## Testy

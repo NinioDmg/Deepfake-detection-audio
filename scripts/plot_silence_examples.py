@@ -14,10 +14,7 @@ import yaml
 from matplotlib.patches import Patch
 
 from src.asvspoof import audio_dir
-
-LABEL_COLORS = {"bonafide": "#2a78d6", "spoof": "#eb6834"}
-LABEL_NAMES = {"bonafide": "Prawdziwe", "spoof": "Fałszywe"}
-SILENCE_COLOR = "#dcdbd7"
+from src.plots import LABEL_COLORS, LABEL_NAMES, NEUTRAL_COLOR, decimal_comma, style_axes
 
 
 def pick_examples(metadata: pd.DataFrame, per_label: int = 2, seed: int = 0) -> pd.DataFrame:
@@ -33,23 +30,24 @@ def plot_example(ax: plt.Axes, signal: np.ndarray, sample_rate: int, example: pd
     """Rysuje przebieg sygnału i zaznacza ciszę na początku i na końcu."""
     time = np.arange(len(signal)) / sample_rate
     duration = len(signal) / sample_rate
-    ax.axvspan(0, example["leading_silence_s"], color=SILENCE_COLOR, linewidth=0)
-    ax.axvspan(duration - example["trailing_silence_s"], duration, color=SILENCE_COLOR, linewidth=0)
+    ax.axvspan(0, example["leading_silence_s"], color=NEUTRAL_COLOR, linewidth=0)
+    ax.axvspan(duration - example["trailing_silence_s"], duration, color=NEUTRAL_COLOR, linewidth=0)
     ax.plot(time, signal, color=LABEL_COLORS[example["label"]], linewidth=0.5)
 
-    name = LABEL_NAMES[example["label"]]
+    name = LABEL_NAMES[example["label"]].capitalize()
     if example["label"] == "spoof":
         name += f" ({example['attack']})"
     ax.set_title(
         f"{name}, {example['file']}\n"
-        f"cisza: początek {example['leading_silence_s']:.2f} s, koniec {example['trailing_silence_s']:.2f} s",
+        f"cisza: początek {decimal_comma(example['leading_silence_s'])} s, "
+        f"koniec {decimal_comma(example['trailing_silence_s'])} s",
         fontsize=9,
         loc="left",
     )
     ax.set_xlim(0, duration)
     ax.set_xlabel("czas [s]")
     ax.set_ylabel("amplituda")
-    ax.spines[["top", "right"]].set_visible(False)
+    style_axes(ax)
 
 
 def main() -> None:
@@ -73,7 +71,7 @@ def main() -> None:
 
     threshold = config["silence"]["threshold_db"]
     fig.legend(
-        handles=[Patch(color=SILENCE_COLOR, label=f"cisza (ponad {threshold} dB poniżej maksimum)")],
+        handles=[Patch(color=NEUTRAL_COLOR, label=f"cisza (ponad {threshold} dB poniżej maksimum)")],
         loc="lower center",
         frameon=False,
     )
