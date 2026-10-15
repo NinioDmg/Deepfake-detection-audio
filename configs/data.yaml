@@ -1,0 +1,6 @@
+# Ścieżki do danych
+asvspoof2019_la:
+  root: data/raw/LA
+
+output:
+  dataset_analysis: figures/dataset

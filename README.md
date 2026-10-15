@@ -29,3 +29,17 @@ python scripts/check_env.py
 
 `requirements.txt` zawiera minimalne wersje bibliotek, a `requirements-lock.txt` dokładne wersje,
 na których projekt był uruchamiany.
+
+## Analiza zbioru danych
+
+Zbiór ASVspoof 2019 LA należy rozpakować do `data/raw/LA` (ścieżkę można zmienić w `configs/data.yaml`).
+
+```bash
+python -m scripts.analyze_dataset
+```
+
+## Testy
+
+```bash
+python -m pytest
+```

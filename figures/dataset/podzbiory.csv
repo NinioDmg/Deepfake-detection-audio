@@ -1,0 +1,4 @@
+podzbior,prawdziwe,falszywe,falszywe_na_1_prawdziwe,mowcy,ataki,liczba_atakow
+train,2580,22800,8.8,20,A01-A06,6
+dev,2548,22296,8.8,20,A01-A06,6
+eval,7355,63882,8.7,67,A07-A19,13
