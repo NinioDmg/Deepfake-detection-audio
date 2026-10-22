@@ -5,9 +5,17 @@ asvspoof2019_la:
 output:
   dataset_analysis: figures/dataset
   metadata: data/processed/metadata_la2019.csv
+  features: figures/features
 
 # Parametry pomiaru ciszy
 silence:
   threshold_db: 40
   frame_ms: 25
   hop_ms: 10
+
+# Parametry spektrogramu melowego (podrozdziały 3.1 i 3.3)
+mel_spectrogram:
+  n_mels: 80
+  frame_ms: 25
+  hop_ms: 10
+  preemphasis: 0.97
