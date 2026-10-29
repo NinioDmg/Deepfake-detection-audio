@@ -2,9 +2,13 @@
 asvspoof2019_la:
   root: data/raw/LA
 
+in_the_wild:
+  root: data/raw/release_in_the_wild
+
 output:
   dataset_analysis: figures/dataset
   metadata: data/processed/metadata_la2019.csv
+  metadata_itw: data/processed/metadata_itw.csv
   features: figures/features
   channel: figures/channel
 
