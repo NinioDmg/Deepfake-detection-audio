@@ -6,6 +6,7 @@ output:
   dataset_analysis: figures/dataset
   metadata: data/processed/metadata_la2019.csv
   features: figures/features
+  channel: figures/channel
 
 # Parametry pomiaru ciszy
 silence:
@@ -19,3 +20,26 @@ mel_spectrogram:
   frame_ms: 25
   hop_ms: 10
   preemphasis: 0.97
+
+# Symulacja kanału telefonicznego (podrozdział 4.3); kodeki jak w ASVspoof 2021 LA
+channel:
+  band_hz: [300, 3400]
+  codec_peak: 0.5
+  codecs:
+    alaw:
+      label: G.711 A-law, 8 kHz, 64 kbit/s
+      sample_rate: 8000
+      format: WAV
+      subtype: ALAW
+    gsm:
+      label: GSM 06.10, 8 kHz, 13 kbit/s
+      sample_rate: 8000
+      format: WAV
+      subtype: GSM610
+    opus:
+      label: Opus, 16 kHz, ok. 16 kbit/s
+      sample_rate: 16000
+      format: OGG
+      subtype: OPUS
+      # poziom kompresji libsndfile; 0,97 daje medianę ok. 16 kbit/s (zmierzone na 20 nagraniach)
+      compression_level: 0.97
