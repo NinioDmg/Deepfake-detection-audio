@@ -11,6 +11,7 @@ output:
   metadata_itw: data/processed/metadata_itw.csv
   features: figures/features
   channel: figures/channel
+  window_features: experiments/features/la2019_windows.csv
 
 # Parametry pomiaru ciszy
 silence:
@@ -47,3 +48,9 @@ channel:
       subtype: OPUS
       # poziom kompresji libsndfile; 0,97 daje medianę ok. 16 kbit/s (zmierzone na 20 nagraniach)
       compression_level: 0.97
+
+# Okna i cechy modelu J. Warzycha i M. Łuczyńskiego (podrozdział 3.5); wartości z kodu autorów
+window_features:
+  window_s: 1.0
+  f0_min_hz: 75
+  f0_max_hz: 500

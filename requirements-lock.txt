@@ -30,6 +30,7 @@ pillow==12.3.0
 platformdirs==4.13.0
 pluggy==1.7.0
 pooch==1.9.0
+praat-parselmouth==0.4.7
 pycparser==3.11
 Pygments==2.21.0
 pyparsing==3.3.3
