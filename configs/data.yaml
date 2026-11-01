@@ -12,6 +12,7 @@ output:
   features: figures/features
   channel: figures/channel
   window_features: experiments/features/la2019_windows.csv
+  model: figures/model
 
 # Parametry pomiaru ciszy
 silence:
@@ -54,3 +55,9 @@ window_features:
   window_s: 1.0
   f0_min_hz: 75
   f0_max_hz: 500
+
+# Strojenie SVM: uczenie na train, ocena na dev; siatka logarytmiczna
+svm:
+  C: [0.1, 1, 10, 100]
+  gamma: [0.01, 0.03, 0.1, 0.3, 1]
+  cache_mb: 1000
