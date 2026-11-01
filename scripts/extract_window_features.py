@@ -1,7 +1,8 @@
 """Liczy 11 cech w każdym oknie 1 s nagrań ASVspoof 2019 LA i zapisuje je do pliku CSV.
 
 Zapisywane są wszystkie okna, także pominięte przez model (status no_f0 albo error).
-Uruchomienie: python -m scripts.extract_window_features
+Z opcją --short przetwarza tylko nagrania krótsze niż okno, każde w całości jako jedno okno.
+Uruchomienie: python -m scripts.extract_window_features [--short]
 """
 
 import argparse
@@ -21,7 +22,10 @@ from src.window_features import extract_window_features, split_into_windows
 def process_recording(task: dict) -> list[dict]:
     """Liczy cechy wszystkich okien jednego nagrania; zwraca jeden wiersz na okno."""
     signal, sample_rate = sf.read(task["path"], dtype="float32")
-    windows = split_into_windows(signal, sample_rate, task["window_s"])
+    if task["whole"]:
+        windows = [signal]
+    else:
+        windows = split_into_windows(signal, sample_rate, task["window_s"])
 
     rows = []
     for index, window in enumerate(windows):
@@ -51,15 +55,20 @@ def main() -> None:
     parser.add_argument("--config", default="configs/data.yaml")
     parser.add_argument("--limit", type=int, help="przetwórz tylko tyle nagrań (do testów)")
     parser.add_argument("--workers", type=int, default=os.cpu_count(), help="liczba równoległych procesów")
+    parser.add_argument("--short", action="store_true", help="tylko nagrania krótsze niż okno, w całości")
     args = parser.parse_args()
 
     with open(args.config, encoding="utf-8") as f:
         config = yaml.safe_load(f)
     root = Path(config["asvspoof2019_la"]["root"])
-    out_path = Path(config["output"]["window_features"])
+    out_path = Path(config["output"]["window_features_short" if args.short else "window_features"])
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     df = load_all_protocols(root)
+    if args.short:
+        metadata = pd.read_csv(config["output"]["metadata"])
+        short = metadata.loc[metadata["duration_s"] < config["window_features"]["window_s"], "file"]
+        df = df[df["file"].isin(short)]
     if args.limit:
         df = df.sample(n=args.limit, random_state=0)
 
@@ -74,6 +83,7 @@ def main() -> None:
                 "speaker": record.speaker,
                 "label": record.label,
                 "attack": record.attack,
+                "whole": args.short,
                 **config["window_features"],
             }
         )

@@ -14,3 +14,12 @@ def compute_eer(bonafide_scores: np.ndarray, spoof_scores: np.ndarray) -> tuple[
     i = np.argmin(np.abs(far - frr))
     eer = (far[i] + frr[i]) / 2
     return float(eer), float(thresholds[i])
+
+
+def eer_percent_fake_scores(fake_scores: np.ndarray, is_fake: np.ndarray) -> float:
+    """EER w procentach dla wyników, które rosną dla podróbek (np. wynik SVM albo udział okien fałszywych)."""
+    fake_scores = np.asarray(fake_scores, dtype=float)
+    is_fake = np.asarray(is_fake, dtype=bool)
+    # compute_eer oczekuje wyniku rosnącego dla nagrań prawdziwych, stąd minus
+    eer, _ = compute_eer(-fake_scores[~is_fake], -fake_scores[is_fake])
+    return round(100 * eer, 2)

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.metrics import compute_eer
+from src.metrics import compute_eer, eer_percent_fake_scores
 
 
 def test_perfect_separation() -> None:
@@ -26,3 +26,11 @@ def test_random_scores() -> None:
     eer, _ = compute_eer(rng.random(10000), rng.random(10000))
 
     assert eer == pytest.approx(0.5, abs=0.02)
+
+
+def test_eer_percent_fake_scores_uses_opposite_direction() -> None:
+    # wyższy wynik oznacza podróbkę, więc to rozdzielenie jest idealne
+    scores = np.array([0.1, 0.2, 0.8, 0.9])
+    is_fake = np.array([False, False, True, True])
+
+    assert eer_percent_fake_scores(scores, is_fake) == 0.0

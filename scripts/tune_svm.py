@@ -18,21 +18,13 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
 from tqdm import tqdm
 
-from src.metrics import compute_eer
+from src.metrics import eer_percent_fake_scores
 from src.plots import decimal_comma
 from src.svm_model import build_model, recording_scores
 from src.window_features import FEATURE_NAMES
 
 # skala jednej barwy od jasnej (niski EER) do ciemnej (wysoki EER)
 EER_CMAP = LinearSegmentedColormap.from_list("eer", ["#cde2fb", "#6da7ec", "#2a78d6", "#184f95", "#0d366b"])
-
-
-def eer_percent(fake_scores: np.ndarray, is_fake: np.ndarray) -> float:
-    """EER w procentach; wynik modelu rośnie dla podróbek, a compute_eer oczekuje odwrotnie, stąd minus."""
-    fake_scores = np.asarray(fake_scores, dtype=float)
-    is_fake = np.asarray(is_fake, dtype=bool)
-    eer, _ = compute_eer(-fake_scores[~is_fake], -fake_scores[is_fake])
-    return round(100 * eer, 2)
 
 
 def evaluate_point(task: dict) -> dict:
@@ -56,9 +48,9 @@ def evaluate_point(task: dict) -> dict:
         "gamma": task["gamma"],
         "wektory_nosne": int(model["svm"].n_support_.sum()),
         "czas_uczenia_s": round(fit_seconds),
-        "eer_okna_train": eer_percent(train_scores, train["is_fake"]),
-        "eer_okna_dev": eer_percent(dev_scores, dev["is_fake"]),
-        "eer_nagrania_dev": eer_percent(votes.to_numpy(), labels.loc[votes.index].to_numpy()),
+        "eer_okna_train": eer_percent_fake_scores(train_scores, train["is_fake"]),
+        "eer_okna_dev": eer_percent_fake_scores(dev_scores, dev["is_fake"]),
+        "eer_nagrania_dev": eer_percent_fake_scores(votes.to_numpy(), labels.loc[votes.index].to_numpy()),
     }
 
 

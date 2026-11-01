@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.svm_model import build_model, recording_scores
+from src.svm_model import build_model, combine_recording_scores, recording_scores
 
 
 def test_recording_scores_is_share_of_fake_windows() -> None:
@@ -28,3 +28,13 @@ def test_model_separates_simple_classes() -> None:
     assert (model.predict(X) == y).mean() > 0.95
     # wynik dodatni oznacza okno fałszywe
     assert model.decision_function(fake).mean() > 0 > model.decision_function(real).mean()
+
+
+def test_combine_recording_scores_falls_back_to_short_and_no_decision() -> None:
+    window_votes = pd.Series({"a": 0.25})
+    short_votes = pd.Series({"b": 1.0})
+
+    combined = combine_recording_scores(pd.Series(["a", "b", "c"]), window_votes, short_votes)
+
+    assert list(combined["score"]) == [0.25, 1.0, 0.5]
+    assert list(combined["source"]) == ["okna", "krotkie", "brak"]

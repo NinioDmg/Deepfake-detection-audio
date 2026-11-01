@@ -12,6 +12,8 @@ output:
   features: figures/features
   channel: figures/channel
   window_features: experiments/features/la2019_windows.csv
+  window_features_short: experiments/features/la2019_short.csv
+  svm: experiments/svm
   model: figures/model
 
 # Parametry pomiaru ciszy
@@ -61,3 +63,7 @@ svm:
   C: [0.1, 1, 10, 100]
   gamma: [0.01, 0.03, 0.1, 0.3, 1]
   cache_mb: 1000
+  # wybrane na dev: najlepszy EER nagrań na plateau EER okien (1.11.2026)
+  final:
+    C: 10
+    gamma: 0.1
