@@ -1,0 +1,7 @@
+podzbior,klasa,nagrania,nagrania_bez_okien,okna,okna_pominiete,okna_pominiete_proc,okna_uzyte
+train,prawdziwe,2580,0,7475,206,2.8,7269
+train,fałszywe,22800,93,66675,1175,1.8,65500
+dev,prawdziwe,2548,0,7673,170,2.2,7503
+dev,fałszywe,22296,125,66160,1039,1.6,65121
+eval,prawdziwe,7355,1,21323,613,2.9,20710
+eval,fałszywe,63882,1058,164469,1165,0.7,163304
