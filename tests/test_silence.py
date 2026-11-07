@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.silence import measure_silence
+from src.silence import measure_silence, trim_silence
 
 SAMPLE_RATE = 16000
 
@@ -30,3 +30,12 @@ def test_no_silence() -> None:
 
     assert leading == pytest.approx(0.0, abs=0.03)
     assert trailing == pytest.approx(0.0, abs=0.03)
+
+
+def test_trim_removes_silence_on_both_sides() -> None:
+    signal = np.concatenate([silence(0.5), tone(1.0), silence(0.3)])
+
+    trimmed = trim_silence(signal, SAMPLE_RATE)
+
+    # zostaje sam ton, z dokładnością do długości ramki (25 ms)
+    assert len(trimmed) / SAMPLE_RATE == pytest.approx(1.0, abs=0.05)

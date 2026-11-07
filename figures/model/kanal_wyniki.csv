@@ -1,0 +1,11 @@
+model,warunek,eer_okna,eer_nagrania,falszywe_alarmy,wykryte_podrobki,zrownowazona_accuracy,mediana_rolloff_prawdziwe_hz
+zwykły,bez kanału,35.01,34.62,40.88,71.65,65.38,3421
+zwykły,A-law,47.94,49.87,99.52,99.71,50.09,2281
+zwykły,GSM,49.57,49.93,99.9,99.94,50.02,2099
+zwykły,Opus,35.23,34.09,44.68,73.8,64.56,3284
+zwykły,In-the-Wild,29.47,32.62,65.23,93.54,64.16,2908
+uczony z kanałem,bez kanału,34.8,34.11,37.93,69.72,65.89,3421
+uczony z kanałem,A-law,39.43,37.29,32.43,53.53,60.55,2281
+uczony z kanałem,GSM,38.82,38.75,39.69,62.18,61.25,2099
+uczony z kanałem,Opus,34.55,34.52,41.21,72.18,65.48,3284
+uczony z kanałem,In-the-Wild,31.75,33.88,61.4,91.08,64.84,2908

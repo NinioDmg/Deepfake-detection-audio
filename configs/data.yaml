@@ -15,6 +15,13 @@ output:
   window_features_short: experiments/features/la2019_short.csv
   window_features_itw: experiments/features/itw_windows.csv
   window_features_itw_short: experiments/features/itw_short.csv
+  # eksperyment z ciszą (6.5): te same cechy z nagrań z przyciętą ciszą
+  window_features_trim: experiments/features/la2019_windows_trim.csv
+  window_features_short_trim: experiments/features/la2019_short_trim.csv
+  window_features_itw_trim: experiments/features/itw_windows_trim.csv
+  window_features_itw_short_trim: experiments/features/itw_short_trim.csv
+  # kopie po kanale telefonicznym (8.4, 6.3); nazwy plików tworzy skrypt, np. la2019_gsm_trim_windows.csv
+  window_features_channel: experiments/features/channel
   svm: experiments/svm
   model: figures/model
 

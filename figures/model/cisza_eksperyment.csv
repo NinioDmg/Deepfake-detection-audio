@@ -1,0 +1,13 @@
+model_uczony_na,dane_oceny,zbior,eer_okna,eer_nagrania,zrownowazona_accuracy
+oryginalne,oryginalne,dev,27.0,20.92,76.09
+oryginalne,oryginalne,eval,32.2,29.71,70.29
+oryginalne,oryginalne,itw,28.87,32.43,65.77
+oryginalne,przyciete,dev,30.46,28.25,68.98
+oryginalne,przyciete,eval,34.52,33.82,64.88
+oryginalne,przyciete,itw,29.15,32.26,64.94
+przyciete,oryginalne,dev,34.92,31.12,65.03
+przyciete,oryginalne,eval,38.19,37.08,62.92
+przyciete,oryginalne,itw,29.16,32.51,64.7
+przyciete,przyciete,dev,30.01,27.62,70.06
+przyciete,przyciete,eval,35.01,34.62,65.38
+przyciete,przyciete,itw,29.47,32.62,64.16
