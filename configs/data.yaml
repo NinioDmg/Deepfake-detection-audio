@@ -13,6 +13,8 @@ output:
   channel: figures/channel
   window_features: experiments/features/la2019_windows.csv
   window_features_short: experiments/features/la2019_short.csv
+  window_features_itw: experiments/features/itw_windows.csv
+  window_features_itw_short: experiments/features/itw_short.csv
   svm: experiments/svm
   model: figures/model
 
