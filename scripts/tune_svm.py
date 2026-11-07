@@ -2,7 +2,8 @@
 
 Używa tylko okien ze statusem ok (jak model kolegi). EER nagrań liczony jest dla nagrań,
 które mają co najmniej jedno takie okno.
-Uruchomienie: python -m scripts.tune_svm
+Z opcją --plot-only tylko rysuje mapy z zapisanego pliku svm_siatka.csv (bez ponownego uczenia).
+Uruchomienie: python -m scripts.tune_svm [--plot-only]
 """
 
 import argparse
@@ -54,40 +55,39 @@ def evaluate_point(task: dict) -> dict:
     }
 
 
-def plot_grid(results: pd.DataFrame, out_path: Path) -> None:
-    """Mapy ciepła EER okien na train i dev w zależności od C i gamma; ramka oznacza najlepszy punkt na dev."""
+def plot_grid(results: pd.DataFrame, out_path: Path, chosen: tuple[float, float]) -> None:
+    """Mapy ciepła EER okien (train, dev) i EER nagrań (dev) dla każdej pary C i gamma; ramka oznacza wybrany punkt."""
     C_values = sorted(results["C"].unique())
     gamma_values = sorted(results["gamma"].unique())
-    best = results.loc[results["eer_okna_dev"].idxmin()]
+    chosen_row, chosen_col = C_values.index(chosen[0]), gamma_values.index(chosen[1])
 
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
-    panels = [("eer_okna_train", "podzbiór uczący (train)"), ("eer_okna_dev", "podzbiór walidacyjny (dev)")]
+    fig, axes = plt.subplots(1, 3, figsize=(8.4, 3.1))
+    panels = [
+        ("eer_okna_train", "EER okien [%], train"),
+        ("eer_okna_dev", "EER okien [%], dev"),
+        ("eer_nagrania_dev", "EER nagrań [%], dev"),
+    ]
     for ax, (column, title) in zip(axes, panels):
         grid = results.pivot(index="C", columns="gamma", values=column).loc[C_values, gamma_values]
-        mesh = ax.pcolormesh(grid.to_numpy(), cmap=EER_CMAP, edgecolors="white", linewidth=2)
-        # ciemny tekst na jasnych komórkach, biały na ciemnych
+        # kolor w każdym panelu osobno: jasny = niski EER, ciemny = wysoki; wartości są wpisane w komórki
+        ax.pcolormesh(grid.to_numpy(), cmap=EER_CMAP, edgecolors="white", linewidth=2)
         low, high = grid.to_numpy().min(), grid.to_numpy().max()
         for row in range(len(C_values)):
             for col in range(len(gamma_values)):
                 value = grid.iloc[row, col]
                 dark_cell = (value - low) / (high - low + 1e-9) > 0.55
                 ax.text(col + 0.5, row + 0.5, decimal_comma(value, 2), ha="center", va="center",
-                        fontsize=8, color="white" if dark_cell else "#1f1f1d")
-        if column == "eer_okna_dev":
-            row, col = C_values.index(best["C"]), gamma_values.index(best["gamma"])
-            ax.add_patch(Rectangle((col + 0.04, row + 0.04), 0.92, 0.92, fill=False, edgecolor="#1f1f1d", linewidth=1.5))
+                        fontsize=7.5, color="white" if dark_cell else "#1f1f1d")
+        ax.add_patch(Rectangle((chosen_col + 0.04, chosen_row + 0.04), 0.92, 0.92,
+                               fill=False, edgecolor="#1f1f1d", linewidth=1.5))
         ax.set_xticks(np.arange(len(gamma_values)) + 0.5, [f"{g:g}".replace(".", ",") for g in gamma_values])
         ax.set_yticks(np.arange(len(C_values)) + 0.5, [f"{c:g}".replace(".", ",") for c in C_values])
         ax.set_xlabel("gamma")
         ax.set_ylabel("C")
-        ax.set_title(title, fontsize=10)
-        ax.tick_params(length=0)
+        ax.set_title(title, fontsize=9)
+        ax.tick_params(length=0, labelsize=8)
         for spine in ax.spines.values():
             spine.set_visible(False)
-        colorbar = fig.colorbar(mesh, ax=ax, fraction=0.05, pad=0.03)
-        colorbar.set_label("EER okien [%]")
-        colorbar.outline.set_visible(False)
-        colorbar.ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda value, _: f"{value:g}".replace(".", ",")))
     fig.tight_layout()
     fig.savefig(out_path, dpi=200)
     plt.close(fig)
@@ -98,12 +98,20 @@ def main() -> None:
     parser.add_argument("--config", default="configs/data.yaml")
     parser.add_argument("--workers", type=int, default=6, help="liczba modeli uczonych równocześnie")
     parser.add_argument("--sample", type=int, help="użyj tylko tylu okien z train i z dev (do testów)")
+    parser.add_argument("--plot-only", action="store_true", help="tylko rysunek z zapisanego svm_siatka.csv")
     args = parser.parse_args()
 
     with open(args.config, encoding="utf-8") as f:
         config = yaml.safe_load(f)
     out_dir = Path(config["output"]["model"])
     out_dir.mkdir(parents=True, exist_ok=True)
+    # ramka na rysunku: punkt wybrany na dev według EER nagrań (svm.final w konfiguracji)
+    chosen = (config["svm"]["final"]["C"], config["svm"]["final"]["gamma"])
+
+    if args.plot_only:
+        plot_grid(pd.read_csv(out_dir / "svm_siatka.csv"), out_dir / "svm_siatka.png", chosen)
+        print(f"Zapisano {out_dir / 'svm_siatka.png'}")
+        return
 
     windows = pd.read_csv(config["output"]["window_features"])
     windows = windows[windows["status"] == "ok"]
@@ -129,7 +137,7 @@ def main() -> None:
     results = pd.DataFrame(rows)
     suffix = f"_proba_{args.sample}" if args.sample else ""
     results.to_csv(out_dir / f"svm_siatka{suffix}.csv", index=False)
-    plot_grid(results, out_dir / f"svm_siatka{suffix}.png")
+    plot_grid(results, out_dir / f"svm_siatka{suffix}.png", chosen)
 
     print("\nWyniki (EER w %):")
     print(results.to_string(index=False))
