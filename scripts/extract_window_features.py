@@ -22,8 +22,7 @@ from tqdm import tqdm
 from src.asvspoof import load_all_protocols
 from src.channel import simulate_channel
 from src.in_the_wild import load_metadata
-from src.silence import trim_silence
-from src.window_features import extract_window_features, split_into_windows
+from src.preprocessing import window_bounds, window_rows
 
 CODECS = ["alaw", "gsm", "opus"]
 
@@ -42,24 +41,19 @@ def load_recordings(config: dict, dataset: str) -> pd.DataFrame:
 def process_recording(task: dict) -> list[dict]:
     """Liczy cechy wszystkich okien jednego nagrania; zwraca jeden wiersz na okno."""
     signal, sample_rate = sf.read(task["path"], dtype="float32")
-    whole = task["whole"]
     if task["codec"]:
         # kanał działa na całym nagraniu, razem z ciszą, tak jak w prawdziwej rozmowie
         channel = task["channel"]
         signal = simulate_channel(signal, sample_rate, channel["codecs"][task["codec"]],
                                   tuple(channel["band_hz"]), channel["codec_peak"])
-    if task["trim"]:
-        signal = trim_silence(signal, sample_rate, **task["silence"])
-    # przy przycinaniu albo kanale nagranie krótsze niż okno staje się jednym krótszym oknem
-    if (task["trim"] or task["codec"]) and len(signal) < task["window_s"] * sample_rate:
-        whole = True
-    if whole:
-        windows = [signal]
-    else:
-        windows = split_into_windows(signal, sample_rate, task["window_s"])
+    # przy --short, przycinaniu albo kanale nagranie krótsze niż okno staje się jednym krótszym oknem
+    whole_if_short = task["whole"] or task["trim"] or bool(task["codec"])
+    # te same funkcje przygotowują nagranie w aplikacji
+    bounds, is_short = window_bounds(signal, sample_rate, task["window_s"], task["trim"],
+                                     whole_if_short, task["silence"])
 
     rows = []
-    for index, window in enumerate(windows):
+    for window_row in window_rows(signal, sample_rate, bounds, task["f0_min_hz"], task["f0_max_hz"]):
         row = {
             "file": task["file"],
             "split": task["split"],
@@ -67,18 +61,9 @@ def process_recording(task: dict) -> list[dict]:
             "label": task["label"],
             "attack": task["attack"],
             "codec": task["codec"],
-            "window": index,
-            "short": whole,
+            "short": task["whole"] or is_short,
         }
-        try:
-            features = extract_window_features(window, sample_rate, task["f0_min_hz"], task["f0_max_hz"])
-        except Exception as error:
-            # tak jak w kodzie autorów okno z błędem jest pomijane, ale zapisujemy powód
-            row["status"] = "error"
-            row["error"] = str(error)
-        else:
-            row["status"] = "ok" if features["f0_mean"] > 0 else "no_f0"
-            row.update(features)
+        row.update(window_row)
         rows.append(row)
     return rows
 
