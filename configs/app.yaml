@@ -1,0 +1,29 @@
+# Konfiguracja aplikacji (backend i analiza z terminala).
+# Parametry ciszy i okien są w data.yaml, żeby uczenie i aplikacja korzystały z tych samych wartości.
+
+# Pliki modeli; model nie jest częścią repozytorium i jest dostarczany osobno
+models:
+  svm:
+    path: experiments/svm/svm_trim_kanal.joblib
+
+# Ograniczenia przesyłanych nagrań
+limits:
+  max_file_mb: 25
+  max_duration_s: 300
+
+# Interpretacja wyniku nagrania (udział okien uznanych za fałszywe)
+result:
+  # reguła modelu z podrozdziału 5.3: co najmniej połowa okien fałszywych oznacza podróbkę
+  verdict_threshold: 0.5
+  # przedziały słowne: niski < 0,25 <= średni < 0,75 <= wysoki
+  bands: [0.25, 0.75]
+  # poniżej tej liczby okien z mową wynik dostaje ostrzeżenie
+  min_voiced_windows: 3
+
+# Parametry sygnału pokazywane w aplikacji
+signal:
+  # pasmo = najwyższa częstotliwość, na której widmo mowy jest nie więcej niż tyle dB poniżej szczytu
+  bandwidth_drop_db: 50
+  # węższe pasmo oznacza nagranie telefoniczne (kodeki 8 kHz: 3,5-3,8 kHz, pozostałe nagrania: ponad 7 kHz)
+  narrowband_hz: 4000
+  waveform_points: 600
