@@ -45,7 +45,9 @@ def print_report(report: dict) -> None:
 
     print()
     if summary["score"] is not None:
-        print(f"Model uznał {summary['fake_windows']} z {summary['voiced_windows']} fragmentów mowy "
+        # „z 1 fragmentu”, ale „z 2 fragmentów”, „z 9 fragmentów”
+        fragments = "fragmentu" if summary["voiced_windows"] == 1 else "fragmentów"
+        print(f"Model uznał {summary['fake_windows']} z {summary['voiced_windows']} {fragments} mowy "
               f"({100 * summary['score']:.0f}%) za podobne do mowy syntetycznej (udział {summary['band']}).")
     print(f"Werdykt: {summary['verdict']}")
     for warning in report["warnings"]:

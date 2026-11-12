@@ -26,13 +26,19 @@ def score_band(score: float | None, bands: list[float]) -> str | None:
     return "wysoki"
 
 
-def verdict(score: float | None, threshold: float) -> str:
-    """Werdykt według reguły modelu: co najmniej połowa okien fałszywych oznacza podróbkę (remis = podróbka)."""
+def decision(score: float | None, threshold: float) -> str | None:
+    """Decyzja według reguły modelu: co najmniej połowa okien fałszywych oznacza podróbkę (remis = podróbka)."""
     if score is None:
-        return "Nie można ocenić"
+        return None
     if score >= threshold:
-        return "Prawdopodobnie deepfake"
-    return "Prawdopodobnie nagranie naturalne"
+        return "fake"
+    return "real"
+
+
+def verdict(score: float | None, threshold: float) -> str:
+    """Werdykt słowny odpowiadający decyzji modelu."""
+    texts = {"fake": "Prawdopodobnie deepfake", "real": "Prawdopodobnie nagranie naturalne", None: "Nie można ocenić"}
+    return texts[decision(score, threshold)]
 
 
 def polish_number(value: float, digits: int = 1) -> str:
@@ -99,6 +105,7 @@ def build_report(
             "voiced_windows": result["voiced_windows"],
             "source": result["source"],
             "band": score_band(score, config["result"]["bands"]),
+            "decision": decision(score, config["result"]["verdict_threshold"]),
             "verdict": verdict(score, config["result"]["verdict_threshold"]),
         },
         "warnings": collect_warnings(info["sample_rate"], bandwidth, result["voiced_windows"], config),

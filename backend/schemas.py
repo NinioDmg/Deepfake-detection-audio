@@ -55,7 +55,10 @@ class Summary(BaseModel):
         description="okna: głosowanie okien 1 s, krotkie: mowa krótsza niż 1 s jako jedno okno, brak: brak mowy dźwięcznej"
     )
     band: Literal["niski", "średni", "wysoki"] | None = Field(description="Przedział słowny udziału okien fałszywych")
-    verdict: str = Field(description="Werdykt według reguły modelu: co najmniej połowa okien fałszywych oznacza podróbkę")
+    decision: Literal["fake", "real"] | None = Field(
+        description="Decyzja według reguły modelu: co najmniej połowa okien fałszywych oznacza podróbkę"
+    )
+    verdict: str = Field(description="Werdykt słowny odpowiadający decyzji, np. Prawdopodobnie deepfake")
 
 
 class AnalysisResult(BaseModel):

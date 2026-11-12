@@ -60,6 +60,7 @@ def test_build_report_structure() -> None:
     assert set(report) == {"model", "recording", "windows", "summary", "warnings", "note", "waveform"}
     assert report["model"]["id"] == "svm"
     assert report["summary"]["band"] == "średni"
+    assert report["summary"]["decision"] == "fake"
     assert report["summary"]["verdict"] == "Prawdopodobnie deepfake"
     assert report["recording"]["duration_s"] == 3.0
     assert len(report["waveform"]) == 600
