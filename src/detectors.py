@@ -88,13 +88,19 @@ class SvmDetector(Detector):
         }
 
 
-def load_detectors(app_config: dict, data_config: dict) -> dict[str, Detector]:
-    """Wczytuje modele wymienione w configs/app.yaml; zwraca słownik id -> detektor."""
-    model_path = Path(app_config["models"]["svm"]["path"])
-    if not model_path.exists():
+def svm_model_path(app_config: dict) -> Path:
+    """Ścieżka pliku modelu SVM z configs/app.yaml; brak pliku kończy się czytelnym komunikatem."""
+    path = Path(app_config["models"]["svm"]["path"])
+    if not path.exists():
         raise FileNotFoundError(
-            f"Brak pliku modelu {model_path}. Model jest dostarczany osobno: "
+            f"Brak pliku modelu {path}. Model jest dostarczany osobno: "
             f"skopiuj go w to miejsce albo zmień ścieżkę w configs/app.yaml."
         )
-    svm = SvmDetector(joblib.load(model_path), data_config["window_features"], data_config["silence"])
+    return path
+
+
+def load_detectors(app_config: dict, data_config: dict) -> dict[str, Detector]:
+    """Wczytuje modele wymienione w configs/app.yaml; zwraca słownik id -> detektor."""
+    model = joblib.load(svm_model_path(app_config))
+    svm = SvmDetector(model, data_config["window_features"], data_config["silence"])
     return {svm.id: svm}
