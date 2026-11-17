@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from src.detectors import load_detectors
+from src.detectors import load_svm_detector
 from src.preprocessing import SAMPLE_RATE, load_audio, probe_audio
 from src.report import build_report
 
@@ -68,7 +68,7 @@ def main() -> None:
         data_config = yaml.safe_load(f)
     with open(args.app_config, encoding="utf-8") as f:
         app_config = yaml.safe_load(f)
-    detector = load_detectors(app_config, data_config)["svm"]
+    detector = load_svm_detector(app_config, data_config)
 
     # czas analizy bez wczytania modelu, które w aplikacji dzieje się raz przy starcie serwera
     start = time.time()

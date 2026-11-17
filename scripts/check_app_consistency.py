@@ -25,8 +25,8 @@ def app_windows(sample: pd.DataFrame, config: dict) -> pd.DataFrame:
     rows = []
     for record in tqdm(sample.itertuples(), total=len(sample), desc="Nagrania"):
         signal = load_audio(record.path)
-        bounds, _ = window_bounds(signal, SAMPLE_RATE, window_config["window_s"], trim=True,
-                                  whole_if_short=True, silence=config["silence"])
+        bounds, is_short = window_bounds(signal, SAMPLE_RATE, config["silence"], window_s=window_config["window_s"],
+                                         trim=True, whole_if_short=True)
         for row in window_rows(signal, SAMPLE_RATE, bounds, window_config["f0_min_hz"], window_config["f0_max_hz"]):
             row["file"] = record.file
             rows.append(row)

@@ -49,8 +49,8 @@ def process_recording(task: dict) -> list[dict]:
     # przy --short, przycinaniu albo kanale nagranie krótsze niż okno staje się jednym krótszym oknem
     whole_if_short = task["whole"] or task["trim"] or bool(task["codec"])
     # te same funkcje przygotowują nagranie w aplikacji
-    bounds, is_short = window_bounds(signal, sample_rate, task["window_s"], task["trim"],
-                                     whole_if_short, task["silence"])
+    bounds, is_short = window_bounds(signal, sample_rate, task["silence"], window_s=task["window_s"],
+                                     trim=task["trim"], whole_if_short=whole_if_short)
 
     rows = []
     for window_row in window_rows(signal, sample_rate, bounds, task["f0_min_hz"], task["f0_max_hz"]):

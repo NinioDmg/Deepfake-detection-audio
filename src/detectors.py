@@ -1,4 +1,7 @@
-"""Detektory podróbek mowy o wspólnym interfejsie: nagranie na wejściu, wyniki okien i całego nagrania na wyjściu."""
+"""Detektor podróbek mowy używany w aplikacji: nagranie na wejściu, wyniki okien i całego nagrania na wyjściu.
+
+Kolejny model (np. wav2vec 2.0) byłby osobną klasą z metodą analyze, która zwraca wynik w tej samej postaci.
+"""
 
 from pathlib import Path
 
@@ -11,19 +14,7 @@ from src.silence import speech_bounds
 from src.window_features import FEATURE_NAMES
 
 
-class Detector:
-    """Wspólny interfejs detektorów; każdy model w aplikacji to klasa pochodna z własną metodą analyze."""
-
-    id = ""
-    name = ""
-    description = ""
-
-    def analyze(self, signal: np.ndarray, sample_rate: int) -> dict:
-        """Ocenia nagranie mono; zwraca okna z czasem i statusem oraz wynik całego nagrania."""
-        raise NotImplementedError
-
-
-class SvmDetector(Detector):
+class SvmDetector:
     """Model z podrozdziału 3.5: 11 cech w oknach 1 s, SVM z jądrem RBF i głosowanie okien."""
 
     id = "svm"
@@ -37,16 +28,21 @@ class SvmDetector(Detector):
 
     def analyze(self, signal: np.ndarray, sample_rate: int) -> dict:
         """Przycina ciszę, ocenia każde okno 1 s i liczy udział okien uznanych za fałszywe."""
-        speech_start, speech_end = speech_bounds(signal, sample_rate, **self.silence_config)
-        bounds, is_short = window_bounds(signal, sample_rate, self.window_config["window_s"], trim=True,
-                                         whole_if_short=True, silence=self.silence_config)
+        silence = self.silence_config
+        speech_start, speech_end = speech_bounds(signal, sample_rate, silence["threshold_db"],
+                                                 silence["frame_ms"], silence["hop_ms"])
+        bounds, is_short = window_bounds(signal, sample_rate, silence, window_s=self.window_config["window_s"],
+                                         trim=True, whole_if_short=True)
         rows = window_rows(signal, sample_rate, bounds,
                            self.window_config["f0_min_hz"], self.window_config["f0_max_hz"])
 
         # SVM ocenia tylko okna z mową dźwięczną (status ok), tak jak przy uczeniu
-        voiced_rows = [row for row in rows if row["status"] == "ok"]
+        voiced_rows = []
+        for row in rows:
+            if row["status"] == "ok":
+                voiced_rows.append(row)
         scores = []
-        if voiced_rows:
+        if len(voiced_rows) > 0:
             scores = self.model.decision_function(pd.DataFrame(voiced_rows)[FEATURE_NAMES])
 
         windows = []
@@ -55,13 +51,12 @@ class SvmDetector(Detector):
         for row in rows:
             if row["status"] == "ok":
                 # wynik dodatni oznacza okno fałszywe
-                is_fake = scores[voiced_index] > 0
-                voiced_index += 1
-                if is_fake:
+                if scores[voiced_index] > 0:
                     status = "fake"
                     fake_windows += 1
                 else:
                     status = "real"
+                voiced_index += 1
             elif row["status"] == "no_f0":
                 status = "no_voice"
             else:
@@ -73,9 +68,12 @@ class SvmDetector(Detector):
         if voiced_windows == 0:
             score = None
             source = "brak"
+        elif is_short:
+            score = fake_windows / voiced_windows
+            source = "krotkie"
         else:
             score = fake_windows / voiced_windows
-            source = "krotkie" if is_short else "okna"
+            source = "okna"
 
         return {
             "windows": windows,
@@ -88,19 +86,13 @@ class SvmDetector(Detector):
         }
 
 
-def svm_model_path(app_config: dict) -> Path:
-    """Ścieżka pliku modelu SVM z configs/app.yaml; brak pliku kończy się czytelnym komunikatem."""
-    path = Path(app_config["models"]["svm"]["path"])
-    if not path.exists():
+def load_svm_detector(app_config: dict, data_config: dict) -> SvmDetector:
+    """Wczytuje model SVM z pliku podanego w configs/app.yaml."""
+    model_path = Path(app_config["models"]["svm"]["path"])
+    if not model_path.exists():
         raise FileNotFoundError(
-            f"Brak pliku modelu {path}. Model jest dostarczany osobno: "
+            f"Brak pliku modelu {model_path}. Model jest dostarczany osobno: "
             f"skopiuj go w to miejsce albo zmień ścieżkę w configs/app.yaml."
         )
-    return path
-
-
-def load_detectors(app_config: dict, data_config: dict) -> dict[str, Detector]:
-    """Wczytuje modele wymienione w configs/app.yaml; zwraca słownik id -> detektor."""
-    model = joblib.load(svm_model_path(app_config))
-    svm = SvmDetector(model, data_config["window_features"], data_config["silence"])
-    return {svm.id: svm}
+    model = joblib.load(model_path)
+    return SvmDetector(model, data_config["window_features"], data_config["silence"])

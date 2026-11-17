@@ -4,15 +4,8 @@ import numpy as np
 from scipy.signal import welch
 
 
-def estimate_bandwidth(
-    signal: np.ndarray,
-    sample_rate: int,
-    start: int = 0,
-    end: int | None = None,
-    drop_db: float = 50,
-) -> float | None:
-    """Najwyższa częstotliwość, na której długoterminowe widmo mowy jest nie więcej niż drop_db poniżej szczytu."""
-    speech = signal[start:end]
+def estimate_bandwidth(speech: np.ndarray, sample_rate: int, drop_db: float = 50):
+    """Najwyższa częstotliwość, na której długoterminowe widmo mowy jest nie więcej niż drop_db poniżej szczytu (None przy ciszy)."""
     # okno 1024 próbek daje przy 16 kHz rozdzielczość ok. 15,6 Hz
     if len(speech) < 1024:
         return None
@@ -24,15 +17,15 @@ def estimate_bandwidth(
     return float(frequencies[above].max())
 
 
-def peak_dbfs(signal: np.ndarray) -> float | None:
-    """Poziom szczytowy nagrania w dBFS (0 dBFS to pełny zakres)."""
+def peak_dbfs(signal: np.ndarray):
+    """Poziom szczytowy nagrania w dBFS, gdzie 0 dBFS to pełny zakres (None przy cyfrowej ciszy)."""
     peak = np.max(np.abs(signal))
     if peak == 0:
         return None
     return float(20 * np.log10(peak))
 
 
-def waveform_envelope(signal: np.ndarray, points: int = 600) -> list[float]:
+def waveform_envelope(signal: np.ndarray, points: int = 600) -> list:
     """Wartości szczytowe w kolejnych odcinkach nagrania, przeskalowane do zakresu 0-1, do narysowania przebiegu."""
     peaks = []
     for chunk in np.array_split(np.abs(signal), points):

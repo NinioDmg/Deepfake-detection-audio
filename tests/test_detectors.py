@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.detectors import SvmDetector, load_detectors
+from src.detectors import SvmDetector, load_svm_detector
 
 SAMPLE_RATE = 16000
 WINDOW_CONFIG = {"window_s": 1.0, "f0_min_hz": 75, "f0_max_hz": 500}
@@ -94,4 +94,4 @@ def test_missing_model_file_has_clear_message(tmp_path) -> None:
     data_config = {"window_features": WINDOW_CONFIG, "silence": SILENCE_CONFIG}
 
     with pytest.raises(FileNotFoundError, match="dostarczany osobno"):
-        load_detectors(app_config, data_config)
+        load_svm_detector(app_config, data_config)

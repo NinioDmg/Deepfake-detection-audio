@@ -6,6 +6,7 @@ from src.preprocessing import AudioError, load_audio, probe_audio, window_bounds
 from src.window_features import split_into_windows
 
 SAMPLE_RATE = 16000
+SILENCE = {"threshold_db": 40, "frame_ms": 25, "hop_ms": 10}
 
 
 def voiced(seconds: float, f0: float = 150) -> np.ndarray:
@@ -31,7 +32,7 @@ def write_stereo_wav(path, seconds: float = 2.0, sample_rate: int = 44100) -> No
 def test_window_times_refer_to_original_recording() -> None:
     signal = np.concatenate([silence(0.5), voiced(2.5), silence(0.3)])
 
-    bounds, is_short = window_bounds(signal, SAMPLE_RATE, trim=True)
+    bounds, is_short = window_bounds(signal, SAMPLE_RATE, SILENCE)
 
     assert not is_short
     assert len(bounds) == 2
@@ -45,7 +46,7 @@ def test_window_times_refer_to_original_recording() -> None:
 def test_speech_shorter_than_window_is_one_window() -> None:
     signal = np.concatenate([silence(0.5), voiced(0.6), silence(0.5)])
 
-    bounds, is_short = window_bounds(signal, SAMPLE_RATE, trim=True)
+    bounds, is_short = window_bounds(signal, SAMPLE_RATE, SILENCE)
 
     assert is_short
     assert len(bounds) == 1
@@ -56,7 +57,7 @@ def test_speech_shorter_than_window_is_one_window() -> None:
 def test_without_trim_matches_split_into_windows() -> None:
     signal = voiced(2.5)
 
-    bounds, is_short = window_bounds(signal, SAMPLE_RATE, trim=False, whole_if_short=False)
+    bounds, is_short = window_bounds(signal, SAMPLE_RATE, SILENCE, trim=False, whole_if_short=False)
     windows = split_into_windows(signal, SAMPLE_RATE)
 
     assert not is_short
@@ -66,7 +67,7 @@ def test_without_trim_matches_split_into_windows() -> None:
 
 
 def test_short_recording_skipped_without_whole_if_short() -> None:
-    bounds, _ = window_bounds(voiced(0.6), SAMPLE_RATE, trim=False, whole_if_short=False)
+    bounds, is_short = window_bounds(voiced(0.6), SAMPLE_RATE, SILENCE, trim=False, whole_if_short=False)
 
     assert bounds == []
 

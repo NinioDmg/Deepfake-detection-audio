@@ -5,7 +5,6 @@ Ten sam wynik budują backend aplikacji i skrypt analizy z terminala.
 
 import numpy as np
 
-from src.detectors import Detector
 from src.signal_info import estimate_bandwidth, peak_dbfs, waveform_envelope
 
 NOTE = (
@@ -14,8 +13,8 @@ NOTE = (
 )
 
 
-def score_band(score: float | None, bands: list[float]) -> str | None:
-    """Przedział słowny udziału okien uznanych za fałszywe: niski, średni albo wysoki."""
+def score_band(score, bands: list):
+    """Przedział słowny udziału okien uznanych za fałszywe: niski, średni, wysoki albo None bez wyniku."""
     if score is None:
         return None
     low, high = bands
@@ -26,7 +25,7 @@ def score_band(score: float | None, bands: list[float]) -> str | None:
     return "wysoki"
 
 
-def decision(score: float | None, threshold: float) -> str | None:
+def decision(score, threshold: float):
     """Decyzja według reguły modelu: co najmniej połowa okien fałszywych oznacza podróbkę (remis = podróbka)."""
     if score is None:
         return None
@@ -35,26 +34,25 @@ def decision(score: float | None, threshold: float) -> str | None:
     return "real"
 
 
-def verdict(score: float | None, threshold: float) -> str:
+def verdict(score, threshold: float) -> str:
     """Werdykt słowny odpowiadający decyzji modelu."""
-    texts = {"fake": "Prawdopodobnie deepfake", "real": "Prawdopodobnie nagranie naturalne", None: "Nie można ocenić"}
-    return texts[decision(score, threshold)]
+    result = decision(score, threshold)
+    if result == "fake":
+        return "Prawdopodobnie deepfake"
+    if result == "real":
+        return "Prawdopodobnie nagranie naturalne"
+    return "Nie można ocenić"
 
 
-def polish_number(value: float, digits: int = 1) -> str:
-    """Liczba z przecinkiem dziesiętnym, np. 3,6."""
-    return f"{value:.{digits}f}".replace(".", ",")
-
-
-def collect_warnings(
-    original_rate: int | None, bandwidth_hz: float | None, voiced_windows: int, config: dict
-) -> list[str]:
+def collect_warnings(original_rate, bandwidth_hz, voiced_windows: int, config: dict) -> list:
     """Ostrzeżenia o sytuacjach, w których wynik jest mniej wiarygodny."""
     warnings = []
     if bandwidth_hz is not None and bandwidth_hz < config["signal"]["narrowband_hz"]:
+        # przecinek dziesiętny, np. 3,8 kHz
+        khz = f"{bandwidth_hz / 1000:.1f}".replace(".", ",")
         warnings.append(
-            f"Nagranie ma wąskie pasmo (ok. {polish_number(bandwidth_hz / 1000)} kHz), typowe dla rozmowy "
-            "telefonicznej. Na takich nagraniach model częściej uznaje prawdziwą mowę za syntetyczną."
+            f"Nagranie ma wąskie pasmo (ok. {khz} kHz), typowe dla rozmowy telefonicznej. "
+            "Na takich nagraniach model częściej uznaje prawdziwą mowę za syntetyczną."
         )
     elif original_rate is not None and original_rate <= 8000:
         warnings.append(
@@ -73,16 +71,27 @@ def collect_warnings(
     return warnings
 
 
-def build_report(
-    detector: Detector, result: dict, info: dict, signal: np.ndarray, sample_rate: int, config: dict
-) -> dict:
+def build_report(detector, result: dict, info: dict, signal: np.ndarray, sample_rate: int, config: dict) -> dict:
     """Składa pełny wynik analizy w postaci wysyłanej do przeglądarki."""
     speech_start = int(result["speech_start_s"] * sample_rate)
     speech_end = int(result["speech_end_s"] * sample_rate)
-    bandwidth = estimate_bandwidth(signal, sample_rate, speech_start, speech_end, config["signal"]["bandwidth_drop_db"])
+    bandwidth = estimate_bandwidth(signal[speech_start:speech_end], sample_rate, config["signal"]["bandwidth_drop_db"])
     peak = peak_dbfs(signal)
     score = result["score"]
 
+    # zaokrąglenia do wyświetlenia; brak wartości zostaje jako None
+    rounded_bandwidth = None
+    if bandwidth is not None:
+        rounded_bandwidth = round(bandwidth)
+    rounded_peak = None
+    if peak is not None:
+        # + 0.0 zamienia „ujemne zero” po zaokrągleniu (np. -0.00001 -> -0.0) na zwykłe 0.0
+        rounded_peak = round(peak, 1) + 0.0
+    rounded_score = None
+    if score is not None:
+        rounded_score = round(score, 3)
+
+    threshold = config["result"]["verdict_threshold"]
     return {
         "model": {"id": detector.id, "name": detector.name},
         "recording": {
@@ -94,19 +103,18 @@ def build_report(
             "duration_s": round(len(signal) / sample_rate, 3),
             "speech_start_s": result["speech_start_s"],
             "speech_end_s": result["speech_end_s"],
-            "bandwidth_hz": None if bandwidth is None else round(bandwidth),
-            # + 0.0 zamienia „ujemne zero” po zaokrągleniu (np. -0.00001 -> -0.0) na zwykłe 0.0
-            "peak_dbfs": None if peak is None else round(peak, 1) + 0.0,
+            "bandwidth_hz": rounded_bandwidth,
+            "peak_dbfs": rounded_peak,
         },
         "windows": result["windows"],
         "summary": {
-            "score": None if score is None else round(score, 3),
+            "score": rounded_score,
             "fake_windows": result["fake_windows"],
             "voiced_windows": result["voiced_windows"],
             "source": result["source"],
             "band": score_band(score, config["result"]["bands"]),
-            "decision": decision(score, config["result"]["verdict_threshold"]),
-            "verdict": verdict(score, config["result"]["verdict_threshold"]),
+            "decision": decision(score, threshold),
+            "verdict": verdict(score, threshold),
         },
         "warnings": collect_warnings(info["sample_rate"], bandwidth, result["voiced_windows"], config),
         "note": NOTE,
