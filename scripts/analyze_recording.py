@@ -22,6 +22,17 @@ STATUS_LABELS = {
 }
 
 
+def analyze_file(path: Path, detector, app_config: dict) -> dict:
+    """Pełna analiza jednego pliku, tak jak w aplikacji (bez wczytania modelu); wynik razem z czasem analizy."""
+    start = time.time()
+    info = probe_audio(path)
+    signal = load_audio(path, SAMPLE_RATE)
+    result = detector.analyze(signal, SAMPLE_RATE)
+    report = build_report(detector, result, info, signal, SAMPLE_RATE, app_config)
+    report["processing_time_s"] = round(time.time() - start, 2)
+    return report
+
+
 def show(value, unit: str = "") -> str:
     """Wartość do wypisania; brak wartości jako myślnik."""
     if value is None:
@@ -71,12 +82,7 @@ def main() -> None:
     detector = load_svm_detector(app_config, data_config)
 
     # czas analizy bez wczytania modelu, które w aplikacji dzieje się raz przy starcie serwera
-    start = time.time()
-    info = probe_audio(args.path)
-    signal = load_audio(args.path, SAMPLE_RATE)
-    result = detector.analyze(signal, SAMPLE_RATE)
-    report = build_report(detector, result, info, signal, SAMPLE_RATE, app_config)
-    report["processing_time_s"] = round(time.time() - start, 2)
+    report = analyze_file(args.path, detector, app_config)
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

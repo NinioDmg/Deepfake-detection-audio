@@ -1,0 +1,19 @@
+nagranie,wariant,kodek,fs_hz,rozmiar_kb,pasmo_hz,okna_z_mowa,okna_falszywe,udzial_proc,werdykt,ostrzezenia
+11919.wav,wav 16 kHz mono,pcm_s16le,16000,342,7625,10,2,20,Prawdopodobnie nagranie naturalne,0
+11919.wav,"wav 44,1 kHz stereo",pcm_s16le,44100,1883,7547,10,2,20,Prawdopodobnie nagranie naturalne,0
+11919.wav,flac,flac,16000,372,7625,10,2,20,Prawdopodobnie nagranie naturalne,0
+11919.wav,mp3 128 kbit/s,mp3,16000,173,7266,10,9,90,Prawdopodobnie deepfake,0
+11919.wav,mp3 32 kbit/s,mp3,16000,43,7266,10,10,100,Prawdopodobnie deepfake,0
+11919.wav,m4a (AAC) 96 kbit/s,aac,16000,93,7625,10,2,20,Prawdopodobnie nagranie naturalne,0
+11919.wav,ogg (Opus) 24 kbit/s,opus,48000,32,7438,10,4,40,Prawdopodobnie nagranie naturalne,0
+11919.wav,webm (Opus) 32 kbit/s,opus,48000,46,7438,10,4,40,Prawdopodobnie nagranie naturalne,0
+11919.wav,wav 8 kHz (jak telefon),pcm_s16le,8000,171,4250,10,10,100,Prawdopodobnie deepfake,1
+14623.wav,wav 16 kHz mono,pcm_s16le,16000,453,7516,14,14,100,Prawdopodobnie deepfake,0
+14623.wav,"wav 44,1 kHz stereo",pcm_s16le,44100,2498,7406,14,13,93,Prawdopodobnie deepfake,0
+14623.wav,flac,flac,16000,454,7516,14,14,100,Prawdopodobnie deepfake,0
+14623.wav,mp3 128 kbit/s,mp3,16000,228,7250,14,14,100,Prawdopodobnie deepfake,0
+14623.wav,mp3 32 kbit/s,mp3,16000,57,7250,14,14,100,Prawdopodobnie deepfake,0
+14623.wav,m4a (AAC) 96 kbit/s,aac,16000,114,7516,14,14,100,Prawdopodobnie deepfake,0
+14623.wav,ogg (Opus) 24 kbit/s,opus,48000,43,7188,14,14,100,Prawdopodobnie deepfake,0
+14623.wav,webm (Opus) 32 kbit/s,opus,48000,59,7188,14,14,100,Prawdopodobnie deepfake,0
+14623.wav,wav 8 kHz (jak telefon),pcm_s16le,8000,227,4156,14,14,100,Prawdopodobnie deepfake,1

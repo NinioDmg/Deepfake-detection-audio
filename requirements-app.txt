@@ -1,0 +1,21 @@
+# Biblioteki potrzebne tylko aplikacji (obraz Docker), bez PyTorcha i bibliotek do wykresów.
+# Wersje takie jak w requirements-lock.txt; scikit-learn musi być ten sam co przy uczeniu,
+# bo plik modelu (joblib) wczytuje się poprawnie tylko z tą samą wersją.
+
+# Przetwarzanie sygnału i cechy okien
+numpy==2.5.4
+scipy==1.18.1
+librosa==1.0.0
+soundfile==0.14.0
+praat-parselmouth==0.4.7
+
+# Model
+pandas==3.0.6
+scikit-learn==1.9.1
+joblib==1.6.0
+
+# Serwer API
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.33
+PyYAML==6.0.3

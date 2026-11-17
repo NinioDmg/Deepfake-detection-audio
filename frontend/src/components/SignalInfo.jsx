@@ -8,7 +8,7 @@ const FORMAT_NAMES = {
 const CODEC_NAMES = {
   pcm_s16le: "PCM 16 bit",
   pcm_s24le: "PCM 24 bit",
-  pcm_f32le: "PCM 32 bit (float)",
+  pcm_f32le: "PCM 32 bit float",
   pcm_alaw: "G.711 A-law",
   pcm_mulaw: "G.711 µ-law",
   gsm: "GSM",

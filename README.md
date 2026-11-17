@@ -8,9 +8,11 @@ dostępnej z poziomu przeglądarki.
 
 | Katalog | Zawartość |
 |---|---|
-| `src/` | kod źródłowy: przetwarzanie sygnału, cechy, modele, uczenie, ewaluacja |
-| `configs/` | pliki konfiguracyjne eksperymentów (YAML) |
-| `scripts/` | skrypty pomocnicze (przygotowanie danych, sprawdzenie środowiska) |
+| `src/` | kod źródłowy: przetwarzanie sygnału, cechy, model, przygotowanie nagrania wspólne dla uczenia i aplikacji |
+| `backend/` | serwer aplikacji (FastAPI) |
+| `frontend/` | interfejs aplikacji w przeglądarce (React + Vite) |
+| `configs/` | pliki konfiguracyjne eksperymentów i aplikacji (YAML) |
+| `scripts/` | skrypty: przygotowanie danych, uczenie, ocena modelu, testy aplikacji |
 | `tests/` | testy automatyczne |
 | `figures/` | wykresy i rysunki wykorzystywane w pracy |
 | `data/` | zbiory danych (poza repozytorium) |
@@ -46,4 +48,45 @@ python -m scripts.silence_baseline       # EER klasyfikatora opartego wyłączni
 
 ```bash
 python -m pytest
+```
+
+## Aplikacja
+
+Aplikacja przyjmuje plik z nagraniem (wav, mp3, flac, m4a, ogg, webm), dzieli mowę na okna 1 s
+i pokazuje ocenę każdego okna na osi czasu oraz werdykt dla całego nagrania.
+
+Plik modelu nie jest częścią repozytorium. Należy go umieścić w `experiments/svm/svm_trim_kanal.joblib`
+(ścieżkę można zmienić w `configs/app.yaml`).
+
+### Uruchomienie w Dockerze (zalecane)
+
+Wymagania: Docker z Docker Compose.
+
+```bash
+docker compose up --build
+```
+
+Aplikacja działa pod adresem http://127.0.0.1:8000, a dokumentacja API pod http://127.0.0.1:8000/docs.
+Obraz jest budowany dla procesorów x86_64 (biblioteka praat-parselmouth nie ma gotowych paczek dla Linuksa
+na procesorach ARM). Na komputerach z procesorem ARM, np. Mac z Apple Silicon, Docker uruchamia go
+przez emulację, więc analiza trwa kilka razy dłużej niż bez Dockera.
+
+### Uruchomienie bez Dockera
+
+Wymagania: Python 3.13, ffmpeg, Node.js 20 lub nowszy.
+
+```bash
+pip install -r requirements.txt
+cd frontend && npm install && npm run build && cd ..
+python -m backend
+```
+
+Podczas pracy nad interfejsem wygodniej uruchomić dwa serwery: `python -m backend` oraz
+`cd frontend && npm run dev` (strona pod http://localhost:5173, zapytania `/api` trafiają do backendu).
+
+### Analiza nagrania z terminala
+
+```bash
+python -m scripts.analyze_recording nagranie.mp3          # czytelne podsumowanie
+python -m scripts.analyze_recording nagranie.mp3 --json   # pełny wynik, jak dla przeglądarki
 ```

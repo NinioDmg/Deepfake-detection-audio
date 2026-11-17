@@ -1,0 +1,14 @@
+# Uruchomienie aplikacji: docker compose up --build, potem http://127.0.0.1:8000
+# Plik modelu nie jest częścią repozytorium: należy go umieścić w experiments/svm/svm_trim_kanal.joblib
+services:
+  app:
+    build: .
+    # praat-parselmouth ma gotowe paczki dla Linuksa tylko na x86_64; na Macu z procesorem ARM
+    # Docker uruchamia taki obraz przez emulację (wolniej), na typowym serwerze działa natywnie
+    platform: linux/amd64
+    ports:
+      # 127.0.0.1: aplikacja dostępna tylko z tego komputera
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # folder z modelem podpięty do kontenera tylko do odczytu
+      - ./experiments/svm:/app/experiments/svm:ro

@@ -1,0 +1,16 @@
+# Do obrazu Docker trafia tylko kod aplikacji (zob. Dockerfile)
+.git
+.venv
+data
+experiments
+external
+figures
+tests
+scripts
+.1notes
+DZIENNIK.md
+**/__pycache__
+.pytest_cache
+frontend/node_modules
+frontend/dist
+.DS_Store
