@@ -24,6 +24,9 @@ output:
   window_features_channel: experiments/features/channel
   svm: experiments/svm
   model: figures/model
+  # ocena modelu końcowego (rozdział 8): wyniki nagrań i okien poza repo, tabele i wykresy w repo
+  final_scores: experiments/svm/koncowy
+  evaluation: figures/evaluation
 
 # Parametry pomiaru ciszy
 silence:
