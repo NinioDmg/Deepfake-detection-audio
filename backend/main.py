@@ -30,7 +30,7 @@ def read_config(path: str) -> dict:
 
 app = FastAPI(title="Wykrywanie deepfake audio", description=DESCRIPTION, version="1.0")
 app_config = read_config("configs/app.yaml")
-# modele (id -> detektor) wczytuje backend/__main__.py przy starcie serwera, a testy wstawiają tu atrapę
+# wypełniane w __main__.py przy starcie (w testach atrapa)
 detectors = {}
 
 
@@ -49,15 +49,13 @@ def analyze(file: UploadFile = File(...), model: str = Form("svm")):
     limits = app_config["limits"]
     if model not in detectors:
         raise HTTPException(400, f"Nieznany model: {model}.")
-    # FastAPI zna rozmiar pliku, bo odebrał już całe zapytanie
     if file.size > limits["max_file_mb"] * 1024 * 1024:
         raise HTTPException(413, f"Plik jest za duży (limit {limits['max_file_mb']} MB).")
 
     detector = detectors[model]
     max_duration_s = limits["max_duration_s"]
     start = time.time()
-    # ffmpeg czyta plik z dysku, więc nagranie trafia na chwilę do pliku tymczasowego;
-    # delete=False, bo plik usuwa blok finally, także po błędzie
+    # ffmpeg czyta z dysku, więc nagranie trafia do pliku tymczasowego (usuwanego w finally)
     temp = tempfile.NamedTemporaryFile(suffix=Path(file.filename).suffix, delete=False)
     temp_path = Path(temp.name)
     try:
@@ -66,7 +64,7 @@ def analyze(file: UploadFile = File(...), model: str = Form("svm")):
         info = probe_audio(temp_path)
         if info["duration_s"] is not None and info["duration_s"] > max_duration_s:
             raise HTTPException(413, f"Nagranie jest za długie (limit {max_duration_s} s).")
-        # nagrania z przeglądarki często nie mają długości w nagłówku, więc sprawdzamy ją też po dekodowaniu
+        # nagrania z przeglądarki często nie mają długości w nagłówku
         signal = load_audio(temp_path, SAMPLE_RATE, max_seconds=max_duration_s + 1)
         if len(signal) > max_duration_s * SAMPLE_RATE:
             raise HTTPException(413, f"Nagranie jest za długie (limit {max_duration_s} s).")
@@ -83,5 +81,5 @@ def analyze(file: UploadFile = File(...), model: str = Form("svm")):
 
 
 if FRONTEND_DIR.exists():
-    # zbudowany frontend pod adresem głównym; trasy /api zdefiniowano wcześniej, więc mają pierwszeństwo
+    # frontend pod "/", trasy /api mają pierwszeństwo, bo są zdefiniowane wcześniej
     app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

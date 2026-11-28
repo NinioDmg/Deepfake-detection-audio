@@ -27,20 +27,17 @@ def warmup_signal() -> np.ndarray:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
-    # 127.0.0.1: serwer dostępny tylko z tego komputera; w kontenerze Docker potrzebne jest 0.0.0.0
+    # w Dockerze trzeba podać 0.0.0.0
     parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
 
-    # brak ffmpeg albo modelu zgłaszamy krótkim komunikatem zamiast śladu błędu
     if shutil.which("ffmpeg") is None:
         sys.exit("Nie znaleziono programu ffmpeg. Zainstaluj go, np. poleceniem: brew install ffmpeg")
     try:
         detectors["svm"] = load_svm_detector(app_config, read_config("configs/data.yaml"))
     except FileNotFoundError as error:
         sys.exit(str(error))
-    # próbna analiza krótkiego sztucznego sygnału przygotowuje biblioteki, żeby pierwsze nagranie
-    # użytkownika nie czekało na ich rozruch (w kontenerze z emulacją trwa to kilka sekund)
-    # flush=True wypisuje komunikat od razu (w kontenerze wyjście jest buforowane)
+    # próbna analiza, żeby pierwsze nagranie nie czekało na wczytanie bibliotek
     print("Próbna analiza przy starcie...", flush=True)
     detectors["svm"].analyze(warmup_signal(), SAMPLE_RATE)
     if not FRONTEND_DIR.exists():
