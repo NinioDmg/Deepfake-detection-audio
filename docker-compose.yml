@@ -1,5 +1,5 @@
 # Uruchomienie aplikacji: docker compose up --build, potem http://127.0.0.1:8000
-# Plik modelu nie jest częścią repozytorium: należy go umieścić w experiments/svm/svm_trim_kanal.joblib
+# Plik modelu (experiments/svm/svm_trim_kanal.joblib) jest w repozytorium i nie trafia do obrazu
 services:
   app:
     build: .

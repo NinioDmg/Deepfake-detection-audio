@@ -16,7 +16,7 @@ dostępnej z poziomu przeglądarki.
 | `tests/` | testy automatyczne |
 | `figures/` | wykresy i rysunki wykorzystywane w pracy |
 | `data/` | zbiory danych (poza repozytorium) |
-| `experiments/` | wyniki eksperymentów i wagi modeli (poza repozytorium) |
+| `experiments/` | wyniki eksperymentów (poza repozytorium); w repozytorium jest tylko plik modelu końcowego `experiments/svm/svm_trim_kanal.joblib` |
 
 ## Uruchomienie środowiska
 
@@ -55,8 +55,9 @@ python -m pytest
 Aplikacja przyjmuje plik z nagraniem (wav, mp3, flac, m4a, ogg, webm), dzieli mowę na okna 1 s
 i pokazuje ocenę każdego okna na osi czasu oraz werdykt dla całego nagrania.
 
-Plik modelu nie jest częścią repozytorium. Należy go umieścić w `experiments/svm/svm_trim_kanal.joblib`
-(ścieżkę można zmienić w `configs/app.yaml`).
+Plik modelu końcowego jest w repozytorium: `experiments/svm/svm_trim_kanal.joblib`
+(ścieżkę można zmienić w `configs/app.yaml`). Wczytuje się poprawnie tylko z biblioteką scikit-learn 1.9.1,
+dlatego aplikacja korzysta z `requirements-app.txt`, w którym wersje bibliotek są przypięte.
 
 ### Uruchomienie w Dockerze (zalecane)
 
@@ -76,7 +77,7 @@ przez emulację, więc analiza trwa kilka razy dłużej niż bez Dockera.
 Wymagania: Python 3.13, ffmpeg, Node.js 20 lub nowszy.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-app.txt
 cd frontend && npm install && npm run build && cd ..
 python -m backend
 ```

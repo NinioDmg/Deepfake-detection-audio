@@ -91,8 +91,8 @@ def load_svm_detector(app_config: dict, data_config: dict) -> SvmDetector:
     model_path = Path(app_config["models"]["svm"]["path"])
     if not model_path.exists():
         raise FileNotFoundError(
-            f"Brak pliku modelu {model_path}. Model jest dostarczany osobno: "
-            f"skopiuj go w to miejsce albo zmień ścieżkę w configs/app.yaml."
+            f"Brak pliku modelu {model_path}. Pobierz go razem z repozytorium "
+            f"albo zmień ścieżkę w configs/app.yaml."
         )
     model = joblib.load(model_path)
     return SvmDetector(model, data_config["window_features"], data_config["silence"])

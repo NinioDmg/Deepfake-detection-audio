@@ -93,5 +93,5 @@ def test_missing_model_file_has_clear_message(tmp_path) -> None:
     app_config = {"models": {"svm": {"path": str(tmp_path / "brak.joblib")}}}
     data_config = {"window_features": WINDOW_CONFIG, "silence": SILENCE_CONFIG}
 
-    with pytest.raises(FileNotFoundError, match="dostarczany osobno"):
+    with pytest.raises(FileNotFoundError, match="Brak pliku modelu"):
         load_svm_detector(app_config, data_config)

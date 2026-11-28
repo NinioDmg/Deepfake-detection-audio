@@ -1,7 +1,7 @@
 # Konfiguracja aplikacji (backend i analiza z terminala).
 # Parametry ciszy i okien są w data.yaml, żeby uczenie i aplikacja korzystały z tych samych wartości.
 
-# Pliki modeli; model nie jest częścią repozytorium i jest dostarczany osobno
+# Pliki modeli (model końcowy jest w repozytorium)
 models:
   svm:
     path: experiments/svm/svm_trim_kanal.joblib
