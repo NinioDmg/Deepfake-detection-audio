@@ -91,3 +91,18 @@ Podczas pracy nad interfejsem wygodniej uruchomić dwa serwery: `python -m backe
 python -m scripts.analyze_recording nagranie.mp3          # czytelne podsumowanie
 python -m scripts.analyze_recording nagranie.mp3 --json   # pełny wynik, jak dla przeglądarki
 ```
+
+## Źródła danych i metody
+
+Repozytorium nie zawiera nagrań ze zbiorów danych. Należy je pobrać od ich autorów.
+
+- **Metoda** (okna 1 s, 11 cech głosu i widma, SVM, głosowanie okien): J. Warzych, M. Łuczyński,
+  „Wykorzystanie uczenia maszynowego na obiektywnych parametrach akustycznych”, XXI Sympozjum Nowości
+  w Technice Audio i Wideo, Wrocław, 2026. Cechy są liczone tak samo jak w kodzie autorów
+  (`src/window_features.py`).
+- **ASVspoof 2019 LA** (uczenie i ocena): X. Wang i in., „ASVspoof 2019: A large-scale public database
+  of synthesized, converted and replayed speech”, Computer Speech & Language, t. 64, 2020.
+  Zbiór: https://doi.org/10.7488/ds/2555, licencja Open Data Commons Attribution (ODC-By).
+  Model `experiments/svm/svm_trim_kanal.joblib` nauczono na nagraniach z tego zbioru.
+- **In-the-Wild** (tylko ocena): N. M. Müller i in., „Does Audio Deepfake Detection Generalize?”,
+  Interspeech 2022. Zbiór: https://huggingface.co/datasets/mueller91/In-The-Wild.
